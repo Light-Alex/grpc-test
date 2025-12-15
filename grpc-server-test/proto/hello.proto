@@ -1,0 +1,50 @@
+syntax = "proto3";  // 必须指定版本
+
+package hello;      // 包名，用于防止命名冲突
+
+// 指定 Go 包的导入路径和包名
+option go_package = ".;hello";
+
+// 服务定义
+service HelloService {
+  // 简单 RPC
+  rpc SayHello (HelloRequest) returns (HelloResponse);
+  
+  // 服务端流式 RPC
+  rpc LotsOfReplies (HelloRequest) returns (stream HelloResponse);
+  
+  // 客户端流式 RPC
+  rpc LotsOfGreetings (stream HelloRequest) returns (HelloResponse);
+  
+  // 双向流式 RPC
+  rpc BidiHello (stream HelloRequest) returns (stream HelloResponse);
+}
+
+// 消息类型定义
+message HelloRequest {
+  string name = 1;  // 字段编号 1-15 占用 1 字节，16-2047 占用 2 字节
+  int32 age = 2;
+  repeated string hobbies = 3;  // 重复字段，表示数组
+  map<string, string> attributes = 4;  // map 类型
+  oneof test_oneof {  // 联合字段(不能同时设置两个字段)
+    string field_a = 5;
+    int32 field_b = 6;
+  }
+}
+
+message HelloResponse {
+  string greeting = 1;
+  google.protobuf.Timestamp timestamp = 2;  // 使用 Well-Known 类型
+}
+
+// 引入其他 proto 文件
+import "google/protobuf/timestamp.proto";
+
+// 其他重要的 Well-Known 类型
+// Duration：表示时间间隔
+// Any：可以包含任意序列化消息的容器
+// Empty：空消息，用于不需要返回数据的 RPC 方法
+// Struct：动态数据结构，类似 JSON 对象
+// Value：动态值类型，可以表示 null、数字、字符串等
+// ListValue：动态数组
+// FieldMask：用于部分更新字段的掩码
